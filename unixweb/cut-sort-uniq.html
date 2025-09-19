@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cut, sort, uniq Commands - Unix Commands Reference</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family:'Courier New0'
+
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #17a2b8, #20c997, #28a745);
+        }
+        
+        
+
+        .nav-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            text-decoration: none;
+            color: #667eea;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(102, 126, 234, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .nav-home:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .command-syntax {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin: 30px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        h3 {
+            color: #495057;
+            font-size: 1.3rem;
+            margin: 25px 0 15px 0;
+        }
+
+        .code-block {
+            background: #1e1e1e;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .inline-code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #e83e8c;
+            border: 1px solid #e9ecef;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background: #17a2b8;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .examples-grid {
+            display: grid;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .example-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .example-title {
+            font-weight: bold;
+            color: #17a2b8;
+            margin-bottom: 10px;
+        }
+
+        .cut-section {
+            border-left: 4px solid #17a2b8;
+            background: #f0fcff;
+        }
+
+        .sort-section {
+            border-left: 4px solid #20c997;
+            background: #f0fff4;
+        }
+
+        .uniq-section {
+            border-left: 4px solid #28a745;
+            background: #f8fff8;
+        }
+
+        .field-forms {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .exercises {
+            background: #fff3cd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .workflow {
+            background: #d1ecf1;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #17a2b8;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="nav-home">← Back to Home</a>
+            <h1>cut, sort, uniq</h1>
+            <p>Powerful text processing tools for slicing, sorting, and filtering data</p>
+            <div class="command-syntax">cut | sort | uniq - Advanced text processing pipeline</div>
+        </header>
+
+        <div class="content">
+            <section class="cut-section">
+                <h2>4. cut (Slice Fields, Characters, Bytes)</h2>
+                
+                <h3>4.1. Field Extraction (-d, -f)</h3>
+                <p><strong>Syntax:</strong></p>
+                <div class="code-block">cut -d'&lt;delimiter&gt;' -f&lt;field-list&gt; file</div>
+                
+                <div class="field-forms">
+                    <h4>Field list forms:</h4>
+                    <p>• <span class="inline-code">1</span> : field 1</p>
+                    <p>• <span class="inline-code">1,3</span> : fields 1 and 3</p>
+                    <p>• <span class="inline-code">2-4</span> : fields 2 through 4</p>
+                    <p>• <span class="inline-code">-2</span> : fields 1 through 2</p>
+                    <p>• <span class="inline-code">3-</span> : fields 3 through end</p>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-title">Example CSV</div>
+                    <div class="code-block">cut -d',' -f2 people.csv   # extracts the "name" column</div>
+                </div>
+
+                <h3>4.2. Character Slicing (-c)</h3>
+                <div class="code-block">cut -c&lt;position-list&gt; file</div>
+                <p>Positions can be 1, 1-4, 3,6, -5, 7-, etc.</p>
+
+                <h3>4.3. Byte Slicing (-b)</h3>
+                <div class="code-block">cut -b&lt;byte-list&gt; file</div>
+                <p>Similar to -c but counts raw bytes (beware multibyte UTF‑8).</p>
+
+                <div class="exercises">
+                    <h4>4.4. Hands‑On Exercises (Cut)</h4>
+                    <p>• From inventory.csv, extract item column (cut -d',' -f1), skipping header.</p>
+                    <p>• From inventory.csv, extract qty column (cut -d',' -f2), skipping header.</p>
+                    <p>• On lines.txt (10‑char lines), pull chars 1–4, 5–8, single positions, open‑ended.</p>
+                    <p>• Insert a multibyte character (e.g. €) into a line, compare cut -c vs cut -b.</p>
+                    <p>• Pipe CSV field into character slicing:</p>
+                    <div class="code-block">cut -d',' -f2 file.csv | cut -c1-3</div>
+                </div>
+            </section>
+
+            <section class="sort-section">
+                <h2>5. sort (Order Lines)</h2>
+
+                <h3>5.1. Basic Sorting</h3>
+                <div class="examples-grid">
+                    <div class="example-card">
+                        <div class="example-title">Alphabetical (lexicographic):</div>
+                        <div class="code-block">sort file.txt</div>
+                    </div>
+
+                    <div class="example-card">
+                        <div class="example-title">Reverse: -r</div>
+                        <div class="code-block">sort -r file.txt</div>
+                    </div>
+
+                    <div class="example-card">
+                        <div class="example-title">Numeric: -n</div>
+                        <div class="code-block">sort -n numbers.txt</div>
+                    </div>
+                </div>
+
+                <h3>5.2. Field‑/Key‑Based Sorting</h3>
+                <p>• <strong>Delimiter:</strong> -t'&lt;delim&gt;'</p>
+                <p>• <strong>Key definition:</strong> -k&lt;M&gt;,&lt;N&gt; with optional n, r suffix</p>
+                <div class="code-block">sort -t',' -k3,3n data.csv   # numeric on field 3</div>
+
+                <h3>5.3. Unique & Merging</h3>
+                <div class="examples-grid">
+                    <div class="example-card">
+                        <div class="example-title">Remove duplicates:</div>
+                        <div class="code-block">sort file.txt | uniq</div>
+                        <p>In one step: <span class="inline-code">sort -u file.txt</span></p>
+                    </div>
+
+                    <div class="example-card">
+                        <div class="example-title">Merge two sorted files:</div>
+                        <div class="code-block">sort -m sorted1.txt sorted2.txt</div>
+                    </div>
+                </div>
+
+                <h3>5.4. Other Options</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Option</th>
+                            <th>Meaning</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>-b</code></td>
+                            <td>Ignore leading blanks</td>
+                        </tr>
+                        <tr>
+                            <td><code>-f</code></td>
+                            <td>Fold case (case‑insensitive)</td>
+                        </tr>
+                        <tr>
+                            <td><code>-M</code></td>
+                            <td>Month name sort (Jan, Feb, …)</td>
+                        </tr>
+                        <tr>
+                            <td><code>-h</code></td>
+                            <td>Human‑numeric ("1K", "2M", …)</td>
+                        </tr>
+                        <tr>
+                            <td><code>-s</code></td>
+                            <td>Stable sort (preserve original order on ties)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="exercises">
+                    <h4>5.5. Hands‑On Exercises (Sort)</h4>
+                    <p>• Sort names.txt normal and sort -r.</p>
+                    <p>• Sort scores.txt with/without -n to see lexicographic vs numeric.</p>
+                    <p>• Sort mixed.txt (e.g. "5 apples", "12 bananas") by first number with -n.</p>
+                    <p>• Sort data.csv by name (-t',' -k2,2) then by score desc (-k3,3nr).</p>
+                    <p>• Sort dup.txt and remove duplicates with sort -u.</p>
+                    <p>• Sort sizes.txt containing "500", "1K", "3G" with and without -h.</p>
+                    <p>• Sort month names (Jan, Mar, Feb) using -M.</p>
+                    <p>• Combine options: sort -bnr file.txt.</p>
+                </div>
+            </section>
+
+            <section class="uniq-section">
+                <h2>6. uniq (Filter Adjacent Duplicates)</h2>
+
+                <h3>6.1. Core Behavior</h3>
+                <p>Removes adjacent duplicate lines—so you almost always precede with sort.</p>
+
+                <h3>6.2. Key Options</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Option</th>
+                            <th>Effect</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>-c</code></td>
+                            <td>Prefix each line with its count</td>
+                        </tr>
+                        <tr>
+                            <td><code>-d</code></td>
+                            <td>Only print lines that are duplicated (count > 1)</td>
+                        </tr>
+                        <tr>
+                            <td><code>-u</code></td>
+                            <td>Only print lines that are unique (count = 1)</td>
+                        </tr>
+                        <tr>
+                            <td><code>-i</code></td>
+                            <td>Ignore case when comparing</td>
+                        </tr>
+                        <tr>
+                            <td><code>-f N</code></td>
+                            <td>Skip first N fields when comparing</td>
+                        </tr>
+                        <tr>
+                            <td><code>-s N</code></td>
+                            <td>Skip first N characters when comparing</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="workflow">
+                    <h4>6.3. Typical Workflow</h4>
+                    <div class="code-block">sort file.txt | uniq [options]</div>
+                </div>
+
+                <div class="exercises">
+                    <h4>6.4. Hands‑On Exercises (Uniq)</h4>
+                    
+                    <div class="example-card">
+                        <div class="example-title">Browser counts:</div>
+                        <div class="code-block">sort visits.txt | uniq -c | sort -nr</div>
+                    </div>
+
+                    <div class="example-card">
+                        <div class="example-title">Error ranking:</div>
+                        <div class="code-block">grep "ERROR" server.log | sort | uniq -c | sort -nr</div>
+                    </div>
+
+                    <div class="example-card">
+                        <div class="example-title">Top 10 words in essay:</div>
+                        <div class="code-block">tr '[:space:][:punct:]' '[\n*]' < essay.txt \
+  | grep -E '\w+' | sort -f \
+  | uniq -c | sort -nr | head -n10</div>
+                    </div>
+
+                    <div class="example-card">
+                        <div class="example-title">Skip timestamps:</div>
+                        <div class="code-block">cut -d' ' -f3 data.log | sort | uniq -c | sort -nr</div>
+                    </div>
+
+                    <div class="example-card">
+                        <div class="example-title">Preserve original order uniques:</div>
+                        <p>Compare <span class="inline-code">sort file | uniq -u</span> (loses order) vs:</p>
+                        <div class="code-block">awk '{ count[$0]++ } END { for (l in count) if (count[l]==1) print l }' file.txt</div>
+                    </div>
+                </div>
+            </section>
+
+            <h2>7. Advanced Redirection & FD Duplication</h2>
+            <div class="examples-grid">
+                <div class="example-card">
+                    <div class="example-title">Swap stdout/stderr:</div>
+                    <div class="code-block">cmd > out.log 2>&1</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-title">Separate stderr:</div>
+                    <div class="code-block">cmd > out.log 2> err.log</div>
+                </div>
+
+                <div class="example-card">
+                    <div class="example-title">Close a FD:</div>
+                    <div class="code-block">cmd 3>&-   # closes FD 3 for cmd</div>
+                </div>
+            </div>
+
+            <h2>8. Full Quiz Questions</h2>
+            <div class="exercises">
+                <p>• Display the contents of inventory.csv.</p>
+                <p>• Cut (item): extract only the item column (no header).</p>
+                <p>• Cut (qty): extract only the qty column (no header).</p>
+                <p>• Sort & uniq: list each unique item alphabetically.</p>
+                <p>• Sort numerically ascending: all lines by qty, including header.</p>
+                <p>• Sort numerically descending: by qty, including header.</p>
+                <p>• Count duplicates: each item once, prefixed by its count.</p>
+                <p>• Show duplicates only: items appearing more than once.</p>
+                <p>• Quantity frequency: count occurrences of each qty value.</p>
+                <p>• Backup copy: single cp command to make inventory_backup.csv.</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2024 Unix Commands Reference - cut, sort, uniq commands guide</p>
+        </footer>
+    </div>
+</body>
+</html> 
